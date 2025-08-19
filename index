@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RepairHub – Intern Portaal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root{
+      --bg:#0b0e14; --panel:#111520; --muted:#8b95a7; --text:#e5e7eb; --brand:#22c55e; --brand-2:#06b6d4; --danger:#ef4444; --warn:#f59e0b;
+      --ring:0 0 0 2px rgba(34,197,94,.45);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:linear-gradient(180deg,#0a0d13,#0b0e14 200px) fixed}
+    a{color:inherit}
+    .app{display:none;min-height:100vh}
+    .gate{display:grid;place-items:center;min-height:100vh;padding:2rem}
+    .card{background:var(--panel);border:1px solid #1b2233;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:2rem;max-width:420px;width:100%}
+    .row{display:flex;gap:.75rem;align-items:center}
+    .btn{background:#1a2233;border:1px solid #263149;color:var(--text);padding:.7rem 1rem;border-radius:12px;cursor:pointer;font-weight:600}
+    .btn:hover{filter:brightness(1.1)}
+    .btn.brand{background:linear-gradient(135deg,var(--brand),var(--brand-2));border:none;color:#052016}
+    .btn.ghost{background:transparent;border:1px dashed #2b3753}
+    .btn.warn{background:linear-gradient(135deg,#f43f5e,#fb923c)}
+    .input, .select, .textarea{background:#0e1422;border:1px solid #24304b;color:var(--text);padding:.75rem 1rem;border-radius:12px;width:100%}
+    .input:focus,.select:focus,.textarea:focus{outline:none;box-shadow:var(--ring);border-color:#2f8a64}
+    .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    .sidebar{background:#0f1422;border-right:1px solid #1b2233;padding:1rem;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.3px}
+    .brand i{color:var(--brand)}
+    .nav{margin-top:1rem;display:flex;flex-direction:column;gap:.35rem}
+    .nav button{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;padding:.65rem .8rem;border-radius:10px;background:transparent;border:1px solid transparent;color:#d4d8e3;cursor:pointer}
+    .nav button:hover{background:#12192b}
+    .nav button.active{background:linear-gradient(180deg,#11192a,#0e1525);border-color:#22314f}
+    .topbar{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1rem;border-bottom:1px solid #1b2233;background:rgba(17,21,32,.5);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+    .search{flex:1;display:flex;gap:.6rem}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+    .kpi{background:linear-gradient(180deg,#12192b,#0f1526);border:1px solid #22314f;border-radius:16px;padding:1rem}
+    .kpi h3{margin:.2rem 0 .6rem;font-size:.95rem;color:#9babc2}
+    .kpi strong{font-size:1.8rem}
+    .content{padding:1.2rem}
+    .grid{display:grid;grid-template-columns:2fr 1.2fr;gap:1rem}
+    .panel{background:linear-gradient(180deg,#101726,#0e1423);border:1px solid #1f2a45;border-radius:16px;padding:1rem}
+    .panel h2{margin:.2rem 0 1rem;font-size:1rem;color:#9fb3d0}
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    th,td{text-align:left;padding:.6rem .8rem}
+    thead th{color:#91a5c4;font-weight:600}
+    tbody tr{background:#0c1322;border:1px solid #1d2944}
+    tbody tr td:first-child{border-top-left-radius:10px;border-bottom-left-radius:10px}
+    tbody tr td:last-child{border-top-right-radius:10px;border-bottom-right-radius:10px}
+    .badge{padding:.2rem .55rem;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.3px}
+    .s-success{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.3)}
+    .s-wip{background:rgba(245,158,11,.12);color:#fdba74;border:1px solid rgba(245,158,11,.3)}
+    .s-wait{background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.3)}
+    .s-decl{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+    .kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+    .col{background:#0e1526;border:1px dashed #233251;border-radius:14px;padding:.8rem}
+    .ticket{background:#0b1221;border:1px solid #1d2944;border-radius:12px;padding:.8rem;margin:.5rem 0}
+    .ticket .meta{display:flex;flex-wrap:wrap;gap:.5rem;color:#9db0cf;font-size:.8rem}
+    .flex{display:flex;gap:.5rem;align-items:center}
+    .right{margin-left:auto}
+    .toolbar{display:flex;gap:.5rem;flex-wrap:wrap}
+    .muted{color:var(--muted)}
+    .footer{display:flex;justify-content:space-between;gap:1rem;margin-top:1rem;color:#93a1bb}
+    .hidden{display:none !important}
+    .modal-back{position:fixed;inset:0;background:rgba(2,6,23,.7);backdrop-filter:blur(3px);display:none;place-items:center;z-index:50}
+    .modal{width:min(720px,96vw);background:#0e1423;border:1px solid #24304b;border-radius:18px;padding:1rem}
+    .modal header{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0 1rem;border-bottom:1px solid #1f2a45}
+    .modal .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+    .divider{height:1px;background:#1f2a45;margin:.8rem 0}
+    .pill{background:#121a2e;border:1px solid #22314f;border-radius:999px;padding:.35rem .7rem}
+    .tags{display:flex;gap:.4rem;flex-wrap:wrap}
+    .chip{border:1px solid #22314f;background:#121a2e;border-radius:10px;padding:.25rem .55rem;font-size:.8rem}
+    .notice{background:linear-gradient(180deg,#0b1325,#081021);border:1px solid #1e2943;border-radius:12px;padding:.75rem;color:#9ab0d1}
+    @media (max-width:1100px){.grid{grid-template-columns:1fr}.kanban{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:700px){.layout{grid-template-columns:1fr}.sidebar{position:fixed;inset:0 40% 0 0;transform:translateX(-100%);transition:.25s}.sidebar.open{transform:none}.topbar .menu-btn{display:inline-flex}.kanban{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+    .topbar .menu-btn{display:none}
+  </style>
+</head>
+<body>
+  <!-- Access Gate -->
+  <section class="gate" id="gate">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="brand"><i class="fa-solid fa-screwdriver-wrench"></i> RepairHub – Intern</div>
+        <span class="pill">Alleen personeel</span>
+      </div>
+      <p class="muted" style="margin:.6rem 0 1rem">Voer de toegangscode in om het portaal te openen.</p>
+      <label class="muted" for="pin">Toegangscode</label>
+      <input id="pin" class="input" type="password" placeholder="••••••" inputmode="numeric" autocomplete="off" />
+      <div class="row" style="margin-top:1rem;justify-content:space-between">
+        <button class="btn" onclick="toggleShowPin(this)" title="Toon/verberg"><i class="fa-regular fa-eye"></i></button>
+        <div class="row">
+          <button class="btn ghost" onclick="prefillPin()">Autofill</button>
+          <button class="btn brand" onclick="checkPin()">Ontgrendel</button>
+        </div>
+      </div>
+      <div id="pinMsg" class="notice" style="margin-top:1rem;display:none"></div>
+      <p class="muted" style="margin-top:1rem;font-size:.85rem">Tip: zoals gevraagd werkt dit portaal zonder login; enkel code <strong>181818</strong> opent het systeem.</p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <div class="app" id="app">
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand" style="margin-bottom:1rem"><i class="fa-solid fa-bolt"></i> Phone Fixer – RepairHub</div>
+        <div class="row" style="margin-bottom:1rem"><span class="pill">v1.0</span><span class="pill">Local</span></div>
+        <div class="nav" id="nav"></div>
+        <div style="margin-top:auto">
+          <div class="divider"></div>
+          <div class="row" style="justify-content:space-between">
+            <button class="btn ghost" onclick="exportData()"><i class="fa-solid fa-file-export"></i> Export</button>
+            <label class="btn ghost" for="importFile"><i class="fa-solid fa-file-import"></i> Import</label>
+            <input id="importFile" type="file" accept="application/json" class="hidden" />
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="topbar">
+          <button class="btn menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+          <div class="search">
+            <i class="fa-solid fa-magnifying-glass pill" style="display:inline-flex;align-items:center;gap:.5rem"></i>
+            <input class="input" id="globalSearch" placeholder="Zoek in werkbonnen, klanten, toestellen... (⌘/Ctrl + K)" />
+          </div>
+          <div class="toolbar">
+            <button class="btn" onclick="openModal('intakeModal')"><i class="fa-solid fa-plus"></i> Nieuwe intake</button>
+            <button class="btn" onclick="openModal('quickAddModal')"><i class="fa-regular fa-calendar-plus"></i> Afspraak</button>
+            <button class="btn" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+          </div>
+        </div>
+        <div class="content" id="route"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-back" id="modalBack">
+    <!-- Intake Modal -->
+    <div class="modal hidden" id="intakeModal">
+      <header>
+        <h3>Nieuwe Intake</h3>
+        <button class="btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="grid-2" style="margin-top:.8rem">
+        <div>
+          <label>Klantnaam</label>
+          <input class="input" id="intakeName" placeholder="Naam klant" />
+        </div>
+        <div>
+          <label>Telefoon / WhatsApp</label>
+          <input class="input" id="intakePhone" placeholder="+32 ..." />
+        </div>
+        <div>
+          <label>Toestel</label>
+          <input class="input" id="intakeDevice" placeholder="iPhone 13 / Samsung S23 ..." />
+        </div>
+        <div>
+          <label>IMEI / Serienummer</label>
+          <input class="input" id="intakeImei" placeholder="3569…" />
+        </div>
+        <div>
+          <label>Probleemomschrijving</label>
+          <input class="input" id="intakeIssue" placeholder="Scherm gebarsten, batterij zwak…" />
+        </div>
+        <div>
+          <label>Prioriteit</label>
+          <select class="select" id="intakePrio">
+            <option>Spoed</option>
+            <option>Normaal</option>
+            <option>Laag</option>
+          </select>
+        </div>
+        <div>
+          <label>Offerte (€)</label>
+          <input class="input" id="intakeQuote" type="number" step="0.01" placeholder="0.00" />
+        </div>
+        <div>
+          <label>Inruil / Back-up akkoord</label>
+          <select class="select" id="intakeConsent">
+            <option>Akkoord</option>
+            <option>Niet akkoord</option>
+          </select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="justify-content:space-between">
+        <div class="tags">
+          <span class="chip">Garantie?</span>
+          <span class="chip">Waterschade check</span>
+          <span class="chip">Scherm OEM</span>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="saveIntake(false)"><i class="fa-regular fa-floppy-disk"></i> Opslaan</button>
+          <button class="btn brand" onclick="saveIntake(true)"><i class="fa-solid fa-arrow-right"></i> Naar werkbon</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Add Modal -->
+    <div class="modal hidden" id="quickAddModal">
+      <header>
+        <h3>Nieuwe Afspraak</h3>
+        <button class="btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="grid-2" style="margin-top:.8rem">
+        <div>
+          <label>Klant</label>
+          <input class="input" id="qaName" placeholder="Naam" />
+        </div>
+        <div>
+          <label>Datum & tijd</label>
+          <input class="input" id="qaDate" type="datetime-local" />
+        </div>
+        <div>
+          <label>Onderwerp</label>
+          <input class="input" id="qaSubject" placeholder="Diagnose / Ophalen / Offerte" />
+        </div>
+        <div>
+          <label>Notities</label>
+          <input class="input" id="qaNotes" placeholder="Extra info" />
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn brand" onclick="saveAppointment()"><i class="fa-regular fa-calendar-plus"></i> Bewaar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------------- Access Gate ---------------- */
+    const CORRECT_PIN = '181818';
+    const gate = document.getElementById('gate');
+    function toggleShowPin(btn){ const inp=document.getElementById('pin'); inp.type= inp.type==='password'?'text':'password'; btn.innerHTML = inp.type==='password'?'<i class="fa-regular fa-eye"></i>':'<i class="fa-regular fa-eye-slash"></i>'; }
+    function prefillPin(){ document.getElementById('pin').value = CORRECT_PIN; }
+    function checkPin(){ const v=document.getElementById('pin').value.trim(); const msg=document.getElementById('pinMsg'); if(v===CORRECT_PIN){ msg.style.display='none'; localStorage.setItem('repairhub_unlocked','1'); openApp(); } else { msg.style.display='block'; msg.textContent='Foutieve code. Probeer 181818.'; }}
+    function openApp(){ gate.style.display='none'; document.getElementById('app').style.display='block'; initApp(); }
+    if(localStorage.getItem('repairhub_unlocked')==='1'){ openApp(); }
+
+    /* ---------------- State & Utilities ---------------- */
+    const DBKEY='repairhub_db_v1';
+    const db = JSON.parse(localStorage.getItem(DBKEY) || '{}');
+    if(!db.workorders){ db.workorders=[
+      {id:'W0001', klant:'Jan Peeters', phone:'+32 478 12 34 56', device:'iPhone 13', imei:'356997112233445', issue:'Scherm gebarsten', prio:'Normaal', status:'Binnen', quote:149.00, created:ts(-3), updated:ts(-3)},
+      {id:'W0002', klant:'Sara Van Dijk', phone:'+32 496 55 66 77', device:'Samsung S23', imei:'358888223344556', issue:'Batterij snel leeg', prio:'Laag', status:'Onderweg', quote:79.00, created:ts(-2), updated:ts(-1)},
+      {id:'W0003', klant:'BV De Bruyn', phone:'+32 11 22 33 44', device:'iPad 9', imei:'355551234567890', issue:'Laadt niet', prio:'Spoed', status:'Wachten op onderdelen', quote:0, created:ts(-1), updated:ts(-1)}
+    ]; }
+    if(!db.customers){ db.customers=[{name:'Jan Peeters', phone:'+32 478 12 34 56', email:'jan@example.com', notes:'iCloud actief'},{name:'Sara Van Dijk', phone:'+32 496 55 66 77', email:'sara@example.com', notes:''}]; }
+    if(!db.inventory){ db.inventory=[{sku:'IP13-SCR-OEM', name:'iPhone 13 scherm (OEM)', stock:5, min:2, price:119},{sku:'S23-BAT', name:'Samsung S23 batterij', stock:2, min:3, price:39},{sku:'USB-C-CABLE', name:'USB‑C kabel 1m', stock:24, min:10, price:6.5}]; }
+    if(!db.appointments){ db.appointments=[{at:future(0,2), name:'Jan Peeters', subject:'Ophalen toestel', notes:''}]; }
+    persist();
+    function persist(){ localStorage.setItem(DBKEY, JSON.stringify(db)); }
+    function ts(deltaDays=0){ const d=new Date(); d.setDate(d.getDate()+deltaDays); return d.toISOString(); }
+    function future(days=0,hours=0){ const d=new Date(); d.setDate(d.getDate()+days); d.setHours(d.getHours()+hours); return d.toISOString().slice(0,16); }
+
+    /* ---------------- Router & Views ---------------- */
+    const navItems=[
+      {id:'dash', label:'Dashboard', icon:'fa-gauge-high'},
+      {id:'work', label:'Werkbonnen', icon:'fa-clipboard-list'},
+      {id:'intake', label:'Intake', icon:'fa-plus'},
+      {id:'cust', label:'Klanten', icon:'fa-user-group'},
+      {id:'dev', label:'Toestellen', icon:'fa-mobile-screen'},
+      {id:'inv', label:'Voorraad', icon:'fa-boxes-stacked'},
+      {id:'plan', label:'Planning', icon:'fa-calendar-days'},
+      {id:'bill', label:'Facturatie', icon:'fa-file-invoice-dollar'},
+      {id:'rep', label:'Rapporten', icon:'fa-chart-line'},
+      {id:'set', label:'Instellingen', icon:'fa-gear'},
+    ];
+
+    function initApp(){ buildNav(); routeTo('dash'); bindGlobals(); }
+    function buildNav(){ const nav=document.getElementById('nav'); nav.innerHTML=''; navItems.forEach(n=>{ const b=document.createElement('button'); b.innerHTML=`<i class="fa-solid ${n.icon}"></i> ${n.label}`; b.onclick=()=>routeTo(n.id); b.id='nav_'+n.id; nav.appendChild(b); }); }
+    function routeTo(id){ navItems.forEach(n=>{ const el=document.getElementById('nav_'+n.id); if(el){ el.classList.toggle('active', n.id===id); } }); window.location.hash = id; const area=document.getElementById('route'); area.innerHTML = views[id](); }
+    window.addEventListener('hashchange', ()=>{ const id=location.hash.replace('#','')||'dash'; routeTo(id); });
+
+    const views={
+      dash(){ const open=db.workorders.filter(w=>['Binnen','Onderweg','Wachten op onderdelen','Diagnose'].includes(w.status)).length; const today=new Date().toISOString().slice(0,10);
+        const planned=db.appointments.filter(a=>a.at.slice(0,10)===today).length;
+        const low=db.inventory.filter(i=>i.stock<=i.min).length;
+        const avgTAT= Math.max(1, Math.round(db.workorders.reduce((acc,w)=>acc + Math.max(1, Math.ceil((new Date(w.updated)-new Date(w.created))/86400000)),0)/db.workorders.length));
+        return `
+        <section class="kpis">
+          <div class="kpi"><h3>Open werkbonnen</h3><strong>${open}</strong><div class="muted">${db.workorders.length} totaal</div></div>
+          <div class="kpi"><h3>Afspraak vandaag</h3><strong>${planned}</strong><div class="muted">Planning</div></div>
+          <div class="kpi"><h3>Lage voorraad</h3><strong>${low}</strong><div class="muted">Artikelen onder minimum</div></div>
+          <div class="kpi"><h3>Gem. doorlooptijd</h3><strong>${avgTAT} d</strong><div class="muted">Laatste ${db.workorders.length} jobs</div></div>
+        </section>
+        <div class="grid" style="margin-top:1rem">
+          <div class="panel">
+            <h2>Werkbonnen – Kanban</h2>
+            ${kanban()}
+          </div>
+          <div class="panel">
+            <h2>Vandaag</h2>
+            ${agendaList()}
+            <div class="divider"></div>
+            <h2>Lage voorraad</h2>
+            ${lowStockList()}
+          </div>
+        </div>`;
+      },
+      work(){ return `
+        <div class="row" style="justify-content:space-between;margin-bottom:.6rem">
+          <div class="row"><input class="input" id="wSearch" placeholder="Zoek werkbon…" oninput="renderWorkTable()"></div>
+          <div class="row"><button class="btn brand" onclick="openModal('intakeModal')"><i class="fa-solid fa-plus"></i> Nieuwe werkbon</button></div>
+        </div>
+        <div class="panel">
+          <h2>Alle werkbonnen</h2>
+          <div id="workTable">${workTable()}</div>
+        </div>`; },
+      intake(){ openModal('intakeModal'); return `<div class="notice">Het intakeformulier staat open.</div>`; },
+      cust(){ return customersView(); },
+      dev(){ return devicesView(); },
+      inv(){ return inventoryView(); },
+      plan(){ return planningView(); },
+      bill(){ return billingView(); },
+      rep(){ return reportsView(); },
+      set(){ return settingsView(); },
+    };
+
+    /* -------- Dashboard helpers -------- */
+    function badge(status){ const map={
+      'Binnen':'s-wait', 'Diagnose':'s-wip', 'Onderweg':'s-wip', 'Wachten op onderdelen':'s-wait', 'Voltooid':'s-success', 'Geweigerd':'s-decl'
+    }; return `<span class="badge ${map[status]||'s-wip'}">${status}</span>` }
+    function kanban(){ const cols=['Binnen','Diagnose','Onderweg','Wachten op onderdelen','Voltooid'];
+      return `<div class="kanban">${cols.map(c=>{
+        const items=db.workorders.filter(w=>w.status===c).map(w=>`
+          <div class="ticket">
+            <div class="row"><strong>${w.id}</strong><span class="right">${badge(w.status)}</span></div>
+            <div class="meta">
+              <span><i class="fa-solid fa-user"></i> ${w.klant}</span>
+              <span><i class="fa-solid fa-mobile-screen"></i> ${w.device}</span>
+              <span><i class="fa-regular fa-clock"></i> ${daysAgo(w.created)}</span>
+            </div>
+            <div class="row" style="margin-top:.5rem;justify-content:flex-end">
+              <button class="btn" onclick="advance('${w.id}')"><i class="fa-solid fa-circle-right"></i></button>
+              <button class="btn" onclick="editWork('${w.id}')"><i class="fa-solid fa-pen"></i></button>
+            </div>
+          </div>`).join('');
+        return `<div class="col"><div class="row" style="justify-content:space-between"><h3>${c}</h3><span class="pill">${db.workorders.filter(w=>w.status===c).length}</span></div>${items||`<div class='notice'>Geen items</div>`}</div>`;
+      }).join('')}</div>`; }
+    function daysAgo(iso){ const d=Math.max(0, Math.floor((Date.now()-new Date(iso))/86400000)); return d===0?'vandaag': d+ 'd geleden'; }
+    function agendaList(){ const today=new Date().toISOString().slice(0,10); const list=db.appointments.filter(a=>a.at.slice(0,10)===today).slice(0,6);
+      return list.length? `<ul>${list.map(a=>`<li class='row' style='justify-content:space-between;margin:.4rem 0'><span><i class='fa-regular fa-clock'></i> ${a.at.replace('T',' ')}</span><span>${a.name}</span><span class='muted'>${a.subject}</span></li>`).join('')}</ul>`: `<div class='notice'>Geen afspraken vandaag.</div>` }
+    function lowStockList(){ const list=db.inventory.filter(i=>i.stock<=i.min); return list.length? `<ul>${list.map(i=>`<li class='row' style='justify-content:space-between;margin:.4rem 0'><span>${i.name}</span><span>Op voorraad: <strong>${i.stock}</strong></span><button class='btn' onclick="adjStock('${i.sku}',1)"><i class='fa-solid fa-plus'></i></button></li>`).join('')}</ul>`:`<div class='notice'>Alles boven minimum.</div>` }
+
+    /* -------- Werkbonnen -------- */
+    function workTable(){ const q=(document.getElementById('wSearch')?.value||'').toLowerCase(); const rows = db.workorders.filter(w=> JSON.stringify(w).toLowerCase().includes(q)).map(w=>`
+      <tr>
+        <td><strong>${w.id}</strong></td>
+        <td>${w.klant}<div class='muted' style='font-size:.85rem'>${w.phone}</div></td>
+        <td>${w.device}<div class='muted' style='font-size:.85rem'>${w.imei}</div></td>
+        <td>${w.issue}</td>
+        <td>${badge(w.status)}</td>
+        <td>€ ${w.quote.toFixed(2)}</td>
+        <td>${new Date(w.updated).toLocaleString()}</td>
+        <td class='row' style='justify-content:flex-end'>
+          <button class='btn' onclick="advance('${w.id}')" title='Volgende stap'><i class='fa-solid fa-forward-step'></i></button>
+          <button class='btn' onclick="editWork('${w.id}')"><i class='fa-solid fa-pen'></i></button>
+          <button class='btn warn' onclick="delWork('${w.id}')"><i class='fa-solid fa-trash'></i></button>
+        </td>
+      </tr>`).join('');
+      return `<table><thead><tr><th>#</th><th>Klant</th><th>Toestel</th><th>Probleem</th><th>Status</th><th>Offerte</th><th>Bijgewerkt</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan='8'><div class='notice'>Geen resultaten.</div></td></tr>`}</tbody></table>`;
+    }
+    function renderWorkTable(){ const host=document.getElementById('workTable'); if(host) host.innerHTML=workTable(); }
+    function nextStatus(s){ const flow=['Binnen','Diagnose','Onderweg','Wachten op onderdelen','Voltooid']; const i=flow.indexOf(s); return flow[Math.min(flow.length-1,i+1)]||s; }
+    function advance(id){ const w=db.workorders.find(x=>x.id===id); if(!w) return; w.status=nextStatus(w.status); w.updated=new Date().toISOString(); persist(); refresh(); }
+    function editWork(id){ const w=db.workorders.find(x=>x.id===id); if(!w) return; openModal('intakeModal');
+      document.getElementById('intakeName').value=w.klant; document.getElementById('intakePhone').value=w.phone; document.getElementById('intakeDevice').value=w.device; document.getElementById('intakeImei').value=w.imei; document.getElementById('intakeIssue').value=w.issue; document.getElementById('intakePrio').value=w.prio; document.getElementById('intakeQuote').value=w.quote; document.getElementById('intakeConsent').value='Akkoord';
+      window.__editId=id;
+    }
+    function delWork(id){ if(!confirm('Werkbon verwijderen?')) return; const i=db.workorders.findIndex(x=>x.id===id); if(i>-1){ db.workorders.splice(i,1); persist(); refresh(); } }
+
+    function saveIntake(toWork){ const k=document.getElementById('intakeName').value.trim(); if(!k){ alert('Klantnaam is verplicht.'); return; }
+      const rec={ klant:k, phone:val('intakePhone'), device:val('intakeDevice'), imei:val('intakeImei'), issue:val('intakeIssue'), prio:val('intakePrio'), quote:parseFloat(val('intakeQuote')||'0'), status: toWork?'Binnen':'Diagnose', created:new Date().toISOString(), updated:new Date().toISOString() };
+      if(window.__editId){ const w=db.workorders.find(x=>x.id===window.__editId); Object.assign(w,rec); w.id=w.id; delete window.__editId; } else { rec.id = genId(); db.workorders.unshift(rec); ensureCustomer(rec); }
+      persist(); closeModal(); routeTo('work');
+    }
+
+    function genId(){ const n=(db.workorders.length+1).toString().padStart(4,'0'); return 'W'+n; }
+    function val(id){ return document.getElementById(id).value.trim(); }
+    function ensureCustomer(rec){ if(!db.customers.find(c=>c.phone===rec.phone || c.name===rec.klant)){ db.customers.push({name:rec.klant, phone:rec.phone, email:'', notes:''}); } }
+
+    /* -------- Customers -------- */
+    function customersView(){ const rows=db.customers.map(c=>`
+      <tr>
+        <td><strong>${c.name}</strong><div class='muted' style='font-size:.85rem'>${c.email||''}</div></td>
+        <td>${c.phone||''}</td>
+        <td>${c.notes||''}</td>
+        <td class='row' style='justify-content:flex-end'><button class='btn' onclick='editCustomer("${c.name}")'><i class='fa-solid fa-pen'></i></button></td>
+      </tr>`).join('');
+      return `<div class='row' style='justify-content:space-between;margin-bottom:.6rem'>
+        <input class='input' id='cSearch' placeholder='Zoek klant…' oninput='filterCustomers()'>
+        <button class='btn brand' onclick='newCustomer()'><i class="fa-solid fa-user-plus"></i> Nieuwe klant</button>
+      </div>
+      <div class='panel'><h2>Klanten</h2>
+        <div id='cTable'><table><thead><tr><th>Naam</th><th>Telefoon</th><th>Notities</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
+    }
+    function filterCustomers(){ const q=document.getElementById('cSearch').value.toLowerCase(); const rows=db.customers.filter(c=>JSON.stringify(c).toLowerCase().includes(q)).map(c=>`
+      <tr><td><strong>${c.name}</strong><div class='muted' style='font-size:.85rem'>${c.email||''}</div></td><td>${c.phone||''}</td><td>${c.notes||''}</td><td class='row' style='justify-content:flex-end'><button class='btn' onclick='editCustomer("${c.name}")'><i class='fa-solid fa-pen'></i></button></td></tr>`).join('');
+      document.getElementById('cTable').innerHTML=`<table><thead><tr><th>Naam</th><th>Telefoon</th><th>Notities</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan='4'><div class='notice'>Geen resultaten.</div></td></tr>`}</tbody></table>`;
+    }
+    function newCustomer(){ openModal('intakeModal'); document.getElementById('intakeName').focus(); }
+    function editCustomer(name){ const c=db.customers.find(x=>x.name===name); if(!c) return; alert(`Klant: ${c.name}\nTel: ${c.phone}\nNotities: ${c.notes||''}`); }
+
+    /* -------- Devices (simple view mapped from workorders) -------- */
+    function devicesView(){ const rows=db.workorders.map(w=>`
+      <tr>
+        <td>${w.device}</td>
+        <td>${w.imei}</td>
+        <td>${w.klant}</td>
+        <td>${badge(w.status)}</td>
+        <td>${w.issue}</td>
+      </tr>`).join('');
+      return `<div class='panel'><h2>Toestellen</h2>
+        <table><thead><tr><th>Model</th><th>IMEI/SN</th><th>Klant</th><th>Status</th><th>Issue</th></tr></thead><tbody>${rows||`<tr><td colspan='5'><div class='notice'>Geen toestellen.</div></td></tr>`}</tbody></table>
+      </div>`;
+    }
+
+    /* -------- Inventory -------- */
+    function inventoryView(){ const rows=db.inventory.map(i=>`
+      <tr>
+        <td><strong>${i.sku}</strong></td>
+        <td>${i.name}</td>
+        <td>${i.stock}</td>
+        <td>${i.min}</td>
+        <td>€ ${i.price.toFixed(2)}</td>
+        <td class='row' style='justify-content:flex-end'>
+          <button class='btn' onclick="adjStock('${i.sku}',-1)"><i class='fa-solid fa-minus'></i></button>
+          <button class='btn' onclick="adjStock('${i.sku}',+1)"><i class='fa-solid fa-plus'></i></button>
+          <button class='btn' onclick="editItem('${i.sku}')"><i class='fa-solid fa-pen'></i></button>
+        </td>
+      </tr>`).join('');
+      return `<div class='row' style='justify-content:space-between;margin-bottom:.6rem'>
+        <div class='row'><input class='input' id='iSearch' placeholder='Zoek artikel…' oninput='filterInv()'></div>
+        <div class='row'><button class='btn brand' onclick='addItem()'><i class='fa-solid fa-plus'></i> Nieuw artikel</button></div>
+      </div>
+      <div class='panel'><h2>Voorraad</h2>
+        <div id='iTable'><table><thead><tr><th>SKU</th><th>Naam</th><th>Stock</th><th>Min</th><th>Prijs</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`
+    }
+    function filterInv(){ const q=document.getElementById('iSearch').value.toLowerCase(); const rows=db.inventory.filter(i=>JSON.stringify(i).toLowerCase().includes(q)).map(i=>`
+      <tr><td><strong>${i.sku}</strong></td><td>${i.name}</td><td>${i.stock}</td><td>${i.min}</td><td>€ ${i.price.toFixed(2)}</td><td class='row' style='justify-content:flex-end'><button class='btn' onclick="adjStock('${i.sku}',-1)"><i class='fa-solid fa-minus'></i></button><button class='btn' onclick="adjStock('${i.sku}',+1)"><i class='fa-solid fa-plus'></i></button><button class='btn' onclick="editItem('${i.sku}')"><i class='fa-solid fa-pen'></i></button></td></tr>`).join('');
+      document.getElementById('iTable').innerHTML=`<table><thead><tr><th>SKU</th><th>Naam</th><th>Stock</th><th>Min</th><th>Prijs</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan='6'><div class='notice'>Geen resultaten.</div></td></tr>`}</tbody></table>`;
+    }
+    function adjStock(sku,delta){ const it=db.inventory.find(x=>x.sku===sku); if(!it) return; it.stock=Math.max(0,it.stock+delta); persist(); refresh(); }
+    function addItem(){ const sku=prompt('SKU?'); if(!sku) return; db.inventory.push({sku, name:prompt('Naam?')||sku, stock:0, min:0, price:0}); persist(); refresh(); }
+    function editItem(sku){ const it=db.inventory.find(x=>x.sku===sku); if(!it) return; const name=prompt('Naam', it.name)||it.name; const stock=parseInt(prompt('Stock', it.stock)||it.stock); const min=parseInt(prompt('Minimum', it.min)||it.min); const price=parseFloat(prompt('Prijs', it.price)||it.price); Object.assign(it,{name,stock,min,price}); persist(); refresh(); }
+
+    /* -------- Planning -------- */
+    function planningView(){ const rows=db.appointments.sort((a,b)=>a.at.localeCompare(b.at)).map(a=>`
+      <tr><td>${a.at.replace('T',' ')}</td><td>${a.name}</td><td>${a.subject||''}</td><td>${a.notes||''}</td></tr>`).join('');
+      return `<div class='row' style='justify-content:space-between;margin-bottom:.6rem'>
+        <button class='btn' onclick="openModal('quickAddModal')"><i class='fa-regular fa-calendar-plus'></i> Nieuwe afspraak</button>
+        <button class='btn ghost' onclick='printDay()'><i class='fa-solid fa-print'></i> Print dagoverzicht</button>
+      </div>
+      <div class='panel'><h2>Planning</h2>
+        <table><thead><tr><th>Datum/Tijd</th><th>Klant</th><th>Onderwerp</th><th>Notities</th></tr></thead><tbody>${rows||`<tr><td colspan='4'><div class='notice'>Geen afspraken.</div></td></tr>`}</tbody></table>
+      </div>`;
+    }
+    function printDay(){ window.print(); }
+    function saveAppointment(){ const a={ at: document.getElementById('qaDate').value, name:document.getElementById('qaName').value, subject:document.getElementById('qaSubject').value, notes:document.getElementById('qaNotes').value }; if(!a.at||!a.name){ alert('Naam en datum vereist.'); return;} db.appointments.push(a); persist(); closeModal(); routeTo('plan'); }
+
+    /* -------- Billing (simple quotes list) -------- */
+    function billingView(){ const rows=db.workorders.filter(w=>w.status==='Voltooid').map(w=>`
+      <tr><td>${w.id}</td><td>${w.klant}</td><td>${w.device}</td><td>€ ${w.quote.toFixed(2)}</td><td><button class='btn' onclick="downloadPDF('${w.id}')"><i class='fa-regular fa-file-pdf'></i> Werkbon PDF</button></td></tr>`).join('');
+      return `<div class='panel'><h2>Facturatie / Afgifte</h2>
+        <table><thead><tr><th>#</th><th>Klant</th><th>Toestel</th><th>Bedrag</th><th>Document</th></tr></thead><tbody>${rows||`<tr><td colspan='5'><div class='notice'>Nog geen afgewerkte werkbonnen.</div></td></tr>`}</tbody></table>
+      </div>`;
+    }
+    function downloadPDF(id){ const w=db.workorders.find(x=>x.id===id); const txt = `Werkbon ${w.id}\nKlant: ${w.klant}\nTelefoon: ${w.phone}\nToestel: ${w.device}\nIMEI: ${w.imei}\nProbleem: ${w.issue}\nBedrag: € ${w.quote.toFixed(2)}\nStatus: ${w.status}\n`; const blob=new Blob([txt],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Werkbon_${id}.txt`; a.click(); }
+
+    /* -------- Reports -------- */
+    function reportsView(){ const total=db.workorders.reduce((s,w)=>s+w.quote,0).toFixed(2); const done=db.workorders.filter(w=>w.status==='Voltooid').length; const open=db.workorders.length-done; return `
+      <div class='grid'>
+        <div class='panel'><h2>Kengetallen</h2>
+          <ul>
+            <li class='row' style='justify-content:space-between;margin:.35rem 0'><span>Omzet (offertes totaal)</span><strong>€ ${total}</strong></li>
+            <li class='row' style='justify-content:space-between;margin:.35rem 0'><span>Voltooide werkbonnen</span><strong>${done}</strong></li>
+            <li class='row' style='justify-content:space-between;margin:.35rem 0'><span>Open werkbonnen</span><strong>${open}</strong></li>
+          </ul>
+        </div>
+        <div class='panel'><h2>Notities</h2>
+          <div class='notice'>Voeg hier later grafieken toe of exporteer ruwe data.</div>
+          <div class='row' style='margin-top:.6rem'><button class='btn' onclick='exportData()'><i class='fa-solid fa-file-export'></i> Exporteer JSON</button></div>
+        </div>
+      </div>`;
+    }
+
+    /* -------- Settings -------- */
+    function settingsView(){ return `
+      <div class='panel'><h2>Instellingen</h2>
+        <div class='row' style='gap:1rem;flex-wrap:wrap'>
+          <button class='btn' onclick='resetDemo()'><i class='fa-solid fa-rotate-left'></i> Reset demo-data</button>
+          <button class='btn' onclick='localStorage.removeItem("repairhub_unlocked"); location.reload()'><i class='fa-solid fa-lock'></i> Vergrendel</button>
+        </div>
+        <div class='divider'></div>
+        <div class='notice'>Dit is een single‑file demo met opslag in <strong>localStorage</strong>. In productie koppel je dit aan je backend (bv. Node/Express + DB) en voeg je rollen & rechten toe.</div>
+      </div>`;
+    }
+
+    /* -------- Global UX -------- */
+    function refresh(){ const id=(location.hash||'#dash').replace('#',''); routeTo(id); }
+    function bindGlobals(){
+      document.getElementById('globalSearch').addEventListener('keydown', (e)=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); document.getElementById('globalSearch').focus(); }});
+      document.getElementById('globalSearch').addEventListener('input', (e)=>{ const q=e.target.value.toLowerCase(); const results=[...db.workorders,...db.customers].filter(x=>JSON.stringify(x).toLowerCase().includes(q)).slice(0,5); e.target.title = results.map(x=>x.id?x.id+': '+x.klant:x.name).join('\n'); });
+      document.getElementById('importFile').addEventListener('change', importData);
+    }
+    function exportData(){ const a=document.createElement('a'); a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(db,null,2)); a.download='repairhub_export.json'; a.click(); }
+    function importData(ev){ const f=ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); Object.assign(db,d); persist(); refresh(); }catch(e){ alert('Ongeldig JSON.'); } }; r.readAsText(f); }
+    function resetDemo(){ if(!confirm('Alle data terugzetten naar demo?')) return; localStorage.removeItem(DBKEY); location.reload(); }
+    function toggleTheme(){ document.body.style.filter = document.body.style.filter? '': 'invert(1) hue-rotate(180deg)'; }
+
+    /* -------- Modal helpers -------- */
+    function openModal(id){ document.getElementById('modalBack').style.display='grid'; document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(){ document.getElementById('modalBack').style.display='none'; document.querySelectorAll('.modal').forEach(m=>m.classList.add('hidden')); window.__editId=null; }
+  </script>
+</body>
+</html>
